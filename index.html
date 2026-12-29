@@ -309,16 +309,32 @@
     .modal-body {
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: auto;
+      gap: 14px;
     }
 
     .modal-body img {
       max-width: 100%;
-      max-height: 85vh;
+      max-height: 75vh;
       border-radius: 8px;
       box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+
+    .btn-descargar-visor {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Cuadros de Diálogo */
@@ -367,9 +383,7 @@
   </style>
 </head>
 <body>
-
 <div class="container">
-
   <!-- CREDENCIAL OFICIAL -->
   <div class="carnet-wrapper">
     <img src="fondo-carnet.png" alt="Credencial Trascendiendo Fronteras" class="carnet-bg">
@@ -377,7 +391,6 @@
 
   <!-- PANEL CARPETA VIRTUAL -->
   <div class="panel">
-    
     <!-- Bloque PIN -->
     <div id="pinView" class="pin-box">
       <h3>📁 CARPETA VIRTUAL</h3>
@@ -387,7 +400,6 @@
       <button class="btn-verify" onclick="validarPIN()">Acceder a Soportes</button>
       <div id="errorText" class="error-msg">PIN incorrecto. Intente de nuevo.</div>
       
-      <!-- Enlace para recuperar PIN -->
       <div>
         <button class="btn-link-recuperar" onclick="abrirModalRecuperacion()">¿Olvidó su PIN?</button>
       </div>
@@ -395,22 +407,18 @@
 
     <!-- Lista de Archivos -->
     <div id="docsView" class="hidden">
-      
       <!-- 1. IDENTIDAD (IMÁGENES) -->
-      <div class="section-title">Documentos de Identidad</div>
+      <div class="section-title" id="secIdentidadTitulo">Documentos de Identidad</div>
       <div class="docs-list">
-
-        <!-- Cédula -->
-        <button id="btnCedula" class="doc-item" onclick="abrirVisor('Cédula de Ciudadanía', 'cedula.jpg')">
+        <button id="btnCedula" class="doc-item" onclick="abrirVisor(DATOS_TITULAR.tipoDocumento, DATOS_TITULAR.archivoDocumento)">
           <div class="doc-left">
             <span>🪪</span>
-            <span>Cédula de Ciudadanía</span>
+            <span id="txtTipoDocumento">Cédula de Ciudadanía</span>
             <span class="badge-tipo badge-img">FOTO</span>
           </div>
           <span class="doc-arrow">›</span>
         </button>
 
-        <!-- Pasaporte -->
         <button id="btnPasaporte" class="doc-item" onclick="abrirVisor('Pasaporte Vigente', 'pasaporte.jpg')">
           <div class="doc-left">
             <span>✈</span>
@@ -419,14 +427,11 @@
           </div>
           <span class="doc-arrow">›</span>
         </button>
-
       </div>
 
-      <!-- 2. PARTICIPACIONES -->
-      <div class="section-title" id="secParticipacionesTitulo">Participaciones</div>
+      <!-- 2. VOUCHERS -->
+      <div class="section-title" id="secVouchersTitulo">Vouchers</div>
       <div class="docs-list">
-
-        <!-- Vouchers -->
         <a id="btnVouchers" href="vouchers.pdf" target="_blank" class="doc-item">
           <div class="doc-left">
             <span>🧾</span>
@@ -436,7 +441,42 @@
           <span class="doc-arrow">›</span>
         </a>
 
-        <!-- Contrarecibos -->
+        <a id="btnVouchersActivacion" href="vouchers_activacion.pdf" target="_blank" class="doc-item">
+          <div class="doc-left">
+            <span>⚡</span>
+            <span>Vouchers de Activación</span>
+            <span class="badge-tipo badge-pdf">PDF</span>
+          </div>
+          <span class="doc-arrow">›</span>
+        </a>
+
+        <a id="btnVouchersQFS" href="vouchers_qfs.pdf" target="_blank" class="doc-item">
+          <div class="doc-left">
+            <span>🏦</span>
+            <span>Vouchers QFS</span>
+            <span class="badge-tipo badge-pdf">PDF</span>
+          </div>
+          <span class="doc-arrow">›</span>
+        </a>
+
+        <a id="btnVouchersSalvandoVidas" href="vouchers_salvando_vidas.pdf" target="_blank" class="doc-item">
+          <div class="doc-left">
+            <span>❤️</span>
+            <span>Vouchers Salvando Vidas</span>
+            <span class="badge-tipo badge-pdf">PDF</span>
+          </div>
+          <span class="doc-arrow">›</span>
+        </a>
+
+        <a id="btnVouchersArita" href="vouchers_arita_la_plebeya.pdf" target="_blank" class="doc-item">
+          <div class="doc-left">
+            <span>📑</span>
+            <span>Vouchers Arita la Plebeya</span>
+            <span class="badge-tipo badge-pdf">PDF</span>
+          </div>
+          <span class="doc-arrow">›</span>
+        </a>
+
         <a id="btnContrarecibos" href="contrarecibos.pdf" target="_blank" class="doc-item">
           <div class="doc-left">
             <span>📑</span>
@@ -445,8 +485,11 @@
           </div>
           <span class="doc-arrow">›</span>
         </a>
+      </div>
 
-        <!-- Contratos -->
+      <!-- 3. CONTRATOS (Contratos y Vouchers de Contratos) -->
+      <div class="section-title" id="secContratosTitulo">Contratos</div>
+      <div class="docs-list">
         <a id="btnContratos" href="contratos.pdf" target="_blank" class="doc-item">
           <div class="doc-left">
             <span>✒️</span>
@@ -456,12 +499,19 @@
           <span class="doc-arrow">›</span>
         </a>
 
+        <a id="btnContratosVouchers" href="vouchers_contratos.pdf" target="_blank" class="doc-item">
+          <div class="doc-left">
+            <span>🧾</span>
+            <span>Vouchers de Contratos</span>
+            <span class="badge-tipo badge-pdf">PDF</span>
+          </div>
+          <span class="doc-arrow">›</span>
+        </a>
       </div>
 
-      <!-- 3. DOCUMENTOS LEGALES -->
-      <div class="section-title">Documentos Legales</div>
+      <!-- 4. DOCUMENTOS LEGALES (NDA, CIS, W-8BEN, DDR) -->
+      <div class="section-title" id="secDocumentosTitulo">Documentos</div>
       <div class="docs-list">
-
         <a id="btnNda" href="nda.pdf" target="_blank" class="doc-item">
           <div class="doc-left">
             <span>📜</span>
@@ -497,7 +547,6 @@
           </div>
           <span class="doc-arrow">›</span>
         </a>
-
       </div>
 
       <!-- BOTÓN PARA GENERAR REPORTE COMPLETO -->
@@ -505,7 +554,7 @@
         <span>📥</span> Descargar Reporte (PDF)
       </button>
 
-      <!-- BOTÓN PARA CAMBIAR CLAVE EN CUALQUIER MOMENTO -->
+      <!-- BOTÓN PARA CAMBIAR CLAVE -->
       <button class="btn-cambiar-clave-secundario" onclick="mostrarModalCambioPIN(false)">
         🔑 Cambiar mi PIN de acceso
       </button>
@@ -513,11 +562,8 @@
       <div class="legal-note">
         🔒 Información verificada y protegida bajo custodia institucional.
       </div>
-
     </div>
-
   </div>
-
 </div>
 
 <!-- MODAL VISOR DE FOTOS -->
@@ -528,6 +574,9 @@
   </div>
   <div class="modal-body">
     <img id="modalImg" src="" alt="Soporte visual">
+    <button class="btn-descargar-visor" onclick="descargarImagenVisor()">
+      📥 Guardar Imagen en el Dispositivo
+    </button>
   </div>
 </div>
 
@@ -545,7 +594,7 @@
   </div>
 </div>
 
-<!-- MODAL RECUPERACIÓN DE CLAVE POR CÉDULA -->
+<!-- MODAL RECUPERACIÓN DE CLAVE -->
 <div id="modalRecuperacion" class="modal hidden">
   <div class="modal-dialog">
     <h3>🛡️ Recuperar Acceso</h3>
@@ -561,55 +610,124 @@
 </div>
 
 <script>
-  // PIN inicial por defecto asignado al titular
+  // PIN inicial por defecto
   const PIN_POR_DEFECTO = "1234";
 
-  // DATOS DEL TITULAR
+  // ==============================================================
+  // DATOS DEL TITULAR Y TIPO DE DOCUMENTO (Cambia aquí fácilmente)
+  // ==============================================================
   const DATOS_TITULAR = {
     nombre: "ROLANDO ALBERTO CAMARGO ROMERO",
     identificacion: "17805755",
+    tipoDocumento: "Cédula de Ciudadanía", // <-- Cambia a "CURP", "DNI", "INE", etc.
+    archivoDocumento: "cedula.jpg",        // <-- Cambia a "curp.jpg" si subes una CURP
     entidad: "TRASCENDIENDO FRONTERAS - GEMMA Y NUBIA",
     estado: "VERIFICADO / ACTIVO"
   };
 
-  // VERSIÓN DE LOS ARCHIVOS (Sube a "2", "3", etc., si reemplazas un archivo con el mismo nombre)
+  // VERSIÓN DE LOS ARCHIVOS (Sube este número a "2", "3", etc., si reemplazas un PDF o foto con el mismo nombre)
   const VERSION_ARCHIVOS = "1";
+  let archivoImagenActual = "";
 
-  // Retorna el PIN activo
+  // ==============================================================
+  // CONFIGURACIÓN DE VISIBILIDAD (true = visible / false = oculto)
+  // ==============================================================
+  const DOCUMENTOS_ACTIVOS = {
+    // 1. Identidad
+    tieneCedula: true,
+    tienePasaporte: true,
+
+    // 2. Vouchers
+    tieneVouchers: true,
+    tieneVouchersActivacion: false,
+    tieneVouchersQFS: false,
+    tieneVouchersSalvandoVidas: false,
+    tieneVouchersArita: false,
+    tieneContrarecibos: false,
+
+    // 3. Contratos
+    tieneContratos: false,
+    tieneVouchersContratos: false,
+
+    // 4. Documentos (NDA, CIS, W8, DDR)
+    tieneNda: true,
+    tieneCis: true,
+    tieneW8: true,
+    tieneDdr: true
+  };
+
   function obtenerPinActivo() {
     return localStorage.getItem("tf_pin_usuario") || PIN_POR_DEFECTO;
   }
 
-  // CONFIGURACIÓN DE VISIBILIDAD DE DOCUMENTOS (true = visible, false = oculto)
-  const DOCUMENTOS_ACTIVOS = {
-    tienePasaporte: true,
-    tieneVouchers: true,
-    tieneContrarecibos: true,
-    tieneContratos: false,
-    tieneW8: true
-  };
-
   function aplicarConfiguracionDocumentos() {
-    const elPasaporte = document.getElementById("btnPasaporte");
-    if (elPasaporte && !DOCUMENTOS_ACTIVOS.tienePasaporte) elPasaporte.classList.add("hidden");
-
-    const elVouchers = document.getElementById("btnVouchers");
-    const elContrarecibos = document.getElementById("btnContrarecibos");
-    const elContratos = document.getElementById("btnContratos");
-    const elTitulo = document.getElementById("secParticipacionesTitulo");
-
-    if (elVouchers && !DOCUMENTOS_ACTIVOS.tieneVouchers) elVouchers.classList.add("hidden");
-    if (elContrarecibos && !DOCUMENTOS_ACTIVOS.tieneContrarecibos) elContrarecibos.classList.add("hidden");
-    if (elContratos && !DOCUMENTOS_ACTIVOS.tieneContratos) elContratos.classList.add("hidden");
-
-    if (elTitulo && !DOCUMENTOS_ACTIVOS.tieneVouchers && !DOCUMENTOS_ACTIVOS.tieneContrarecibos && !DOCUMENTOS_ACTIVOS.tieneContratos) {
-      elTitulo.classList.add("hidden");
+    // Actualiza dinámicamente el nombre del documento (Cédula, CURP, etc.)
+    const txtDoc = document.getElementById("txtTipoDocumento");
+    if (txtDoc) {
+      txtDoc.innerText = DATOS_TITULAR.tipoDocumento;
     }
 
-    const elW8 = document.getElementById("btnW8");
-    if (elW8 && !DOCUMENTOS_ACTIVOS.tieneW8) elW8.classList.add("hidden");
+    const mapa = [
+      { id: "btnCedula", activo: DOCUMENTOS_ACTIVOS.tieneCedula },
+      { id: "btnPasaporte", activo: DOCUMENTOS_ACTIVOS.tienePasaporte },
+      { id: "btnVouchers", activo: DOCUMENTOS_ACTIVOS.tieneVouchers },
+      { id: "btnVouchersActivacion", activo: DOCUMENTOS_ACTIVOS.tieneVouchersActivacion },
+      { id: "btnVouchersQFS", activo: DOCUMENTOS_ACTIVOS.tieneVouchersQFS },
+      { id: "btnVouchersSalvandoVidas", activo: DOCUMENTOS_ACTIVOS.tieneVouchersSalvandoVidas },
+      { id: "btnVouchersArita", activo: DOCUMENTOS_ACTIVOS.tieneVouchersArita },
+      { id: "btnContrarecibos", activo: DOCUMENTOS_ACTIVOS.tieneContrarecibos },
+      { id: "btnContratos", activo: DOCUMENTOS_ACTIVOS.tieneContratos },
+      { id: "btnContratosVouchers", activo: DOCUMENTOS_ACTIVOS.tieneVouchersContratos },
+      { id: "btnNda", activo: DOCUMENTOS_ACTIVOS.tieneNda },
+      { id: "btnCis", activo: DOCUMENTOS_ACTIVOS.tieneCis },
+      { id: "btnW8", activo: DOCUMENTOS_ACTIVOS.tieneW8 },
+      { id: "btnDdr", activo: DOCUMENTOS_ACTIVOS.tieneDdr }
+    ];
 
-    // Inyecta la versión (?v=...) a los enlaces PDF en pantalla para evitar caché viejo
+    mapa.forEach(function(item) {
+      const el = document.getElementById(item.id);
+      if (el) {
+        if (item.activo) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      }
+    });
+
+    // Oculta títulos de sección si ninguno de sus archivos está en true
+    const titIdentidad = document.getElementById("secIdentidadTitulo");
+    if (titIdentidad && !DOCUMENTOS_ACTIVOS.tieneCedula && !DOCUMENTOS_ACTIVOS.tienePasaporte) {
+      titIdentidad.classList.add("hidden");
+    }
+
+    const titVouchers = document.getElementById("secVouchersTitulo");
+    if (
+      titVouchers &&
+      !DOCUMENTOS_ACTIVOS.tieneVouchers &&
+      !DOCUMENTOS_ACTIVOS.tieneVouchersActivacion &&
+      !DOCUMENTOS_ACTIVOS.tieneVouchersQFS &&
+      !DOCUMENTOS_ACTIVOS.tieneVouchersSalvandoVidas &&
+      !DOCUMENTOS_ACTIVOS.tieneVouchersArita &&
+      !DOCUMENTOS_ACTIVOS.tieneContrarecibos
+    ) {
+      titVouchers.classList.add("hidden");
+    }
+
+    const titContratos = document.getElementById("secContratosTitulo");
+    if (titContratos && !DOCUMENTOS_ACTIVOS.tieneContratos && !DOCUMENTOS_ACTIVOS.tieneVouchersContratos) {
+      titContratos.classList.add("hidden");
+    }
+
+    const titDocumentos = document.getElementById("secDocumentosTitulo");
+    if (
+      titDocumentos &&
+      !DOCUMENTOS_ACTIVOS.tieneNda &&
+      !DOCUMENTOS_ACTIVOS.tieneCis &&
+      !DOCUMENTOS_ACTIVOS.tieneW8 &&
+      !DOCUMENTOS_ACTIVOS.tieneDdr
+    ) {
+      titDocumentos.classList.add("hidden");
+    }
+
+    // Inyecta la versión (?v=...) a los enlaces PDF para evitar caché viejo
     const enlacesPdf = document.querySelectorAll('a[href$=".pdf"]');
     enlacesPdf.forEach(function(enlace) {
       const hrefBase = enlace.getAttribute('href').split('?')[0];
@@ -625,7 +743,6 @@
 
     if (pinIngresado === pinActual) {
       if (error) error.style.display = "none";
-      
       const yaCambioClave = localStorage.getItem("tf_pin_cambiado");
       if (!yaCambioClave) {
         mostrarModalCambioPIN(true);
@@ -643,19 +760,16 @@
   function desbloquearAcceso() {
     const pinView = document.getElementById("pinView");
     const docsView = document.getElementById("docsView");
-
     if (pinView) pinView.classList.add("hidden");
     if (docsView) docsView.classList.remove("hidden");
     aplicarConfiguracionDocumentos();
   }
 
-  // GESTIÓN DE MODAL DE CAMBIO DE PIN
   function mostrarModalCambioPIN(esObligatorio) {
     const modal = document.getElementById("modalCambioPIN");
     const titulo = document.getElementById("tituloCambioPIN");
     const desc = document.getElementById("descCambioPIN");
     const error = document.getElementById("errorCambioPIN");
-
     document.getElementById("inputNuevoPIN").value = "";
     document.getElementById("inputConfirmarPIN").value = "";
     if (error) error.style.display = "none";
@@ -667,7 +781,6 @@
       titulo.innerText = "🔑 Modificar PIN de Acceso";
       desc.innerText = "Ingrese su nuevo PIN personal.";
     }
-
     if (modal) modal.classList.remove("hidden");
   }
 
@@ -681,7 +794,6 @@
       error.style.display = "block";
       return;
     }
-
     if (nuevo !== confirmar) {
       error.innerText = "Las claves no coinciden. Verifíquelas.";
       error.style.display = "block";
@@ -690,20 +802,16 @@
 
     localStorage.setItem("tf_pin_usuario", nuevo);
     localStorage.setItem("tf_pin_cambiado", "true");
-
     const modal = document.getElementById("modalCambioPIN");
     if (modal) modal.classList.add("hidden");
-
     alert("¡PIN asignado con éxito!");
     desbloquearAcceso();
   }
 
-  // GESTIÓN DE RECUPERACIÓN DE CLAVE
   function abrirModalRecuperacion() {
     const modal = document.getElementById("modalRecuperacion");
     const input = document.getElementById("inputDocRecuperar");
     const error = document.getElementById("errorRecuperacion");
-
     if (input) input.value = "";
     if (error) error.style.display = "none";
     if (modal) modal.classList.remove("hidden");
@@ -721,10 +829,8 @@
 
     if (docIngresado === DATOS_TITULAR.identificacion.trim()) {
       cerrarModalRecuperacion();
-
       localStorage.removeItem("tf_pin_usuario");
       localStorage.removeItem("tf_pin_cambiado");
-
       mostrarModalCambioPIN(true);
     } else {
       if (error) {
@@ -738,7 +844,7 @@
     const elTitulo = document.getElementById("modalTitulo");
     const elImg = document.getElementById("modalImg");
     const modal = document.getElementById("modalVisor");
-
+    archivoImagenActual = archivo;
     if (elTitulo) elTitulo.innerText = titulo;
     if (elImg) elImg.src = archivo + "?v=" + VERSION_ARCHIVOS;
     if (modal) modal.classList.remove("hidden");
@@ -749,6 +855,22 @@
     const elImg = document.getElementById("modalImg");
     if (modal) modal.classList.add("hidden");
     if (elImg) elImg.src = "";
+    archivoImagenActual = "";
+  }
+
+  function descargarImagenVisor() {
+    if (!archivoImagenActual) return;
+    fetch(archivoImagenActual)
+      .then(res => res.blob())
+      .then(blob => {
+        const a = document.createElement("a");
+        a.href = window.URL.createObjectURL(blob);
+        a.download = archivoImagenActual;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      })
+      .catch(() => window.open(archivoImagenActual, "_blank"));
   }
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -758,14 +880,12 @@
         if (e.key === "Enter") validarPIN();
       });
     }
-
     const inputConfirmar = document.getElementById("inputConfirmarPIN");
     if (inputConfirmar) {
       inputConfirmar.addEventListener("keyup", function(e) {
         if (e.key === "Enter") guardarNuevoPIN();
       });
     }
-
     const inputDoc = document.getElementById("inputDocRecuperar");
     if (inputDoc) {
       inputDoc.addEventListener("keyup", function(e) {
@@ -774,29 +894,42 @@
     }
   });
 
-  // GENERAR REPORTE PDF (VERSIÓN ORIGINAL LIMPIA)
+  // GENERAR REPORTE PDF
   function generarReporte() {
     const fecha = new Date().toLocaleDateString("es-CO", { year: 'numeric', month: 'long', day: 'numeric' });
-    const rutaBase = window.location.href.split('?')[0].split('#')[0];
-    const urlBase = rutaBase.substring(0, rutaBase.lastIndexOf('/') + 1);
+    const origen = window.location.origin;
+    const rutaCarpeta = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+    const urlBase = origen + rutaCarpeta;
 
     const listaDocumentos = [
-      { nombre: "Cédula de Ciudadanía (Soporte biométrico)", archivo: "cedula.jpg", tipo: "IMAGEN", visible: true },
+      // 1. Identidad
+      { nombre: `${DATOS_TITULAR.tipoDocumento} (Soporte biométrico)`, archivo: DATOS_TITULAR.archivoDocumento, tipo: "IMAGEN", visible: DOCUMENTOS_ACTIVOS.tieneCedula },
       { nombre: "Pasaporte Oficial Vigente", archivo: "pasaporte.jpg", tipo: "IMAGEN", visible: DOCUMENTOS_ACTIVOS.tienePasaporte },
+      // 2. Vouchers
       { nombre: "Vouchers de Participación", archivo: "vouchers.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchers },
+      { nombre: "Vouchers de Activación", archivo: "vouchers_activacion.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchersActivacion },
+      { nombre: "Vouchers QFS", archivo: "vouchers_qfs.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchersQFS },
+      { nombre: "Vouchers Salvando Vidas", archivo: "vouchers_salvando_vidas.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchersSalvandoVidas },
+      { nombre: "Vouchers Arita la Plebeya", archivo: "vouchers_arita_la_plebeya.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchersArita },
       { nombre: "Contrarecibos", archivo: "contrarecibos.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneContrarecibos },
+      // 3. Contratos
       { nombre: "Contratos", archivo: "contratos.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneContratos },
-      { nombre: "Acuerdo de Confidencialidad (NDA)", archivo: "nda.pdf", tipo: "PDF", visible: true },
-      { nombre: "CIS", archivo: "cis.pdf", tipo: "PDF", visible: true },
+      { nombre: "Vouchers de Contratos", archivo: "vouchers_contratos.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneVouchersContratos },
+      // 4. Documentos
+      { nombre: "Acuerdo de Confidencialidad (NDA)", archivo: "nda.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneNda },
+      { nombre: "CIS", archivo: "cis.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneCis },
       { nombre: "W-8BEN", archivo: "w8.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneW8 },
-      { nombre: "DDR", archivo: "ddr.pdf", tipo: "PDF", visible: true }
+      { nombre: "DDR", archivo: "ddr.pdf", tipo: "PDF", visible: DOCUMENTOS_ACTIVOS.tieneDdr }
     ];
 
     let filasTabla = '';
-
     listaDocumentos.forEach(function(doc) {
       if (doc.visible) {
         const linkCompleto = urlBase + doc.archivo;
+        const botonAccion = doc.tipo === 'IMAGEN'
+          ? `<button onclick="descargarImagen('${linkCompleto}', '${doc.archivo}')" style="display: inline-block; background: #0a192f; color: #fef08a; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 6px; border: 1px solid #d4af37; cursor: pointer;">📥 Descargar Archivo</button>`
+          : `<a href="${linkCompleto}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #0a192f; color: #fef08a; text-decoration: none; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 6px; border: 1px solid #d4af37;">📥 Descargar Archivo</a>`;
+
         filasTabla += `
           <tr>
             <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: 600; color: #1e293b;">
@@ -806,9 +939,7 @@
               <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: ${doc.tipo === 'PDF' ? '#fee2e2; color: #991b1b;' : '#dbeafe; color: #1e40af;'}">${doc.tipo}</span>
             </td>
             <td style="padding: 10px 12px; border: 1px solid #cbd5e1; text-align: center;">
-              <a href="${linkCompleto}" target="_blank" download="${doc.archivo}" style="display: inline-block; background: #0a192f; color: #fef08a; text-decoration: none; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 6px; border: 1px solid #d4af37;">
-                📥 Descargar Archivo
-              </a>
+              ${botonAccion}
             </td>
           </tr>
         `;
@@ -846,6 +977,21 @@
             .paper { border: none; box-shadow: none; padding: 0; max-width: 100%; }
           }
         </style>
+        <script>
+          function descargarImagen(url, nombreArchivo) {
+            fetch(url)
+              .then(function(res) { return res.blob(); })
+              .then(function(blob) {
+                var a = document.createElement('a');
+                a.href = window.URL.createObjectURL(blob);
+                a.download = nombreArchivo;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              })
+              .catch(function() { window.open(url, '_blank'); });
+          }
+        <\/script>
       </head>
       <body>
         <div class="top-bar">
@@ -911,20 +1057,19 @@
     }
   }
 
-  // REGISTRO DE SERVICE WORKER CON ACTUALIZACIÓN FORZADA
+  // ==============================================================
+  // REGISTRO DE SERVICE WORKER CON DETECCIÓN EN SEGUNDO PLANO
+  // ==============================================================
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then(function(reg) {
           reg.update();
-          reg.onupdatefound = function() {
-            const installingWorker = reg.installing;
-            installingWorker.onstatechange = function() {
-              if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                window.location.reload();
-              }
-            };
-          };
+          document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+              reg.update();
+            }
+          });
         })
         .catch(function(e) { console.log('Error offline', e); });
 
@@ -938,6 +1083,5 @@
     });
   }
 </script>
-
 </body>
 </html>
