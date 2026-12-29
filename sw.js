@@ -1,21 +1,31 @@
-const CACHE_NAME = 'carpeta-virtual-v7';
+const CACHE_NAME = 'carpeta-virtual-v1';
 
 const ARCHIVOS_OFFLINE = [
   './',
   './index.html',
   './manifest.json',
   './fondo-carnet.png',
+  // Identidad
   './cedula.jpg',
+  './curp.jpg',
   './pasaporte.jpg',
+  // Vouchers y Contrarecibos
   './vouchers.pdf',
+  './vouchers_activacion.pdf',
+  './vouchers_qfs.pdf',
+  './vouchers_salvando_vidas.pdf',
+  './vouchers_arita_la_plebeya.pdf',
   './contrarecibos.pdf',
+  // Contratos y Documentos
   './contratos.pdf',
+  './vouchers_contratos.pdf',
   './nda.pdf',
   './cis.pdf',
   './w8.pdf',
   './ddr.pdf'
 ];
 
+// Al instalar, toma el control de inmediato
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
@@ -29,6 +39,7 @@ self.addEventListener('install', event => {
   );
 });
 
+// Al activar, borra cualquier memoria vieja
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => {
@@ -41,14 +52,14 @@ self.addEventListener('activate', event => {
   );
 });
 
-// NETWORK FIRST con ignoreSearch para evitar errores con ?v=1
+// NETWORK FIRST SIN CACHÉ HTTP Y CON SOPORTE OFFLINE PARA ?v=1
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
     return;
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then(response => {
         if (response && response.status === 200) {
           const responseClone = response.clone();
